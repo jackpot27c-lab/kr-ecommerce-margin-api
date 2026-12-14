@@ -1,0 +1,11 @@
+# Railway install / Railway 설치
+# pip install -r requirements.txt
+#
+# Start command / 시작 명령:
+# uvicorn main:app --host 0.0.0.0 --port $PORT
+#
+# Python 3.11+ recommended / Python 3.11 이상 권장
+
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.7.0
