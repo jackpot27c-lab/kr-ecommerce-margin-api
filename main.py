@@ -287,53 +287,68 @@ def calculate_margin(
     }
 
 
-def partner_recommendation(platform: str) -> dict:
-    """Affiliate copy and empty URL slots for the channel family.
+# Coupang Partners link and the required fee disclosure.
+# 쿠팡 파트너스 링크와 수수료 고지 문구.
+COUPANG_PARTNERS_URL = "https://link.coupang.com/a/jtdVb61kOq"
+COUPANG_PARTNERS_DISCLOSURE = (
+    "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+)
 
-    채널 유형에 맞는 제휴 문구와, 운영자가 채울 링크 슬롯.
-    URLs stay null until an operator binds a real partner link.
-    URL은 운영자가 실제 제휴 링크를 연결하기 전까지 null이다.
+
+def partner_recommendation(platform: str) -> dict:
+    """Affiliate copy and Coupang Partners slots for the channel family.
+
+    채널 유형에 맞는 제휴 문구와 쿠팡 파트너스 링크 슬롯.
+    Every slot URL is the Coupang Partners link, and every message ends with
+    the fee disclosure.
+    모든 슬롯 URL은 쿠팡 파트너스 링크이고, 모든 message 끝에 수수료 고지를 붙인다.
     """
+    if platform in OWN_MALL_PLATFORMS:
+        message = (
+            "자사몰은 PG 수수료가 낮고 고객 데이터를 직접 쌓을 수 있습니다. "
+            "권장 판매가와 손익분기 ROAS를 기준으로 광고비를 정한 뒤, "
+            "PG·호스팅 제휴와 재구매(CRM) 제휴 슬롯을 비교하세요. "
+        )
+    else:
+        message = (
+            "오픈마켓은 유입이 크지만 판매 수수료가 높습니다. "
+            "수수료가 반영된 권장 판매가를 기준으로, 광고 ROAS가 손익분기보다 낮아지지 않게 맞추고 "
+            "광고·풀필먼트 제휴 슬롯을 비교하세요. "
+        )
+    message = f"{message}{COUPANG_PARTNERS_DISCLOSURE}"
+
     if platform in OWN_MALL_PLATFORMS:
         return {
             "channel_type": "own_mall",
             "channel_type_label": "자사몰",
-            "message": (
-                "자사몰은 PG 수수료가 낮고 고객 데이터를 직접 쌓을 수 있습니다. "
-                "권장 판매가와 손익분기 ROAS를 기준으로 광고비를 정한 뒤, "
-                "PG·호스팅 제휴와 재구매(CRM) 제휴 슬롯을 비교하세요."
-            ),
+            "message": message,
             "links": {
                 "primary": {
                     "slot": "OWN_MALL_PG_PARTNER",
                     "label": "자사몰 PG·호스팅 제휴",
-                    "url": None,
+                    "url": COUPANG_PARTNERS_URL,
                 },
                 "secondary": {
                     "slot": "OWN_MALL_CRM_PARTNER",
                     "label": "리뷰·CRM·재구매 제휴",
-                    "url": None,
+                    "url": COUPANG_PARTNERS_URL,
                 },
             },
         }
     return {
         "channel_type": "open_market",
         "channel_type_label": "오픈마켓",
-            "message": (
-                "오픈마켓은 유입이 크지만 판매 수수료가 높습니다. "
-                "수수료가 반영된 권장 판매가를 기준으로, 광고 ROAS가 손익분기보다 낮아지지 않게 맞추고 "
-                "광고·풀필먼트 제휴 슬롯을 비교하세요."
-            ),
+        "message": message,
         "links": {
             "primary": {
                 "slot": "OPEN_MARKET_AD_PARTNER",
                 "label": "오픈마켓 광고 제휴",
-                "url": None,
+                "url": COUPANG_PARTNERS_URL,
             },
             "secondary": {
                 "slot": "OPEN_MARKET_FULFILLMENT_PARTNER",
                 "label": "풀필먼트·물류 제휴",
-                "url": None,
+                "url": COUPANG_PARTNERS_URL,
             },
         },
     }
@@ -358,7 +373,7 @@ class PartnerLink(BaseModel):
     )
     url: Optional[str] = Field(
         None,
-        description="제휴 URL. 비어 있으면 아직 연결되지 않은 슬롯입니다. Partner URL. Null until the slot is filled.",
+        description="제휴 URL. 쿠팡 파트너스 링크가 연결됩니다. Partner URL. Filled with the Coupang Partners link.",
     )
 
 
@@ -476,17 +491,17 @@ class MarginResult(BaseModel):
                     "partner_recommendation": {
                         "channel_type": "open_market",
                         "channel_type_label": "오픈마켓",
-                        "message": "오픈마켓은 유입이 크지만 판매 수수료가 높습니다.",
+                        "message": "오픈마켓은 유입이 크지만 판매 수수료가 높습니다. 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
                         "links": {
                             "primary": {
                                 "slot": "OPEN_MARKET_AD_PARTNER",
                                 "label": "오픈마켓 광고 제휴",
-                                "url": None,
+                                "url": "https://link.coupang.com/a/jtdVb61kOq",
                             },
                             "secondary": {
                                 "slot": "OPEN_MARKET_FULFILLMENT_PARTNER",
                                 "label": "풀필먼트·물류 제휴",
-                                "url": None,
+                                "url": "https://link.coupang.com/a/jtdVb61kOq",
                             },
                         },
                     },
